@@ -1,13 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
 export const useGameLogic = (cardValues) => {
-  const [cards, setCards] = useState([]);
-  const [FlippedCards, setFlippedCards] = useState([]);
-  const [MatchedCards, setMatchedCards] = useState([]);
-  const [score, setScore] = useState(0);
-  const [moves, setMoves] = useState(0);
-  const [isLocked, setIsLocked] = useState(false);
-
   const shuffleArray = (array) => {
     const shuffled = [...array];
     for (let i = shuffled.length - 1; i > 0; i--) {
@@ -16,11 +9,24 @@ export const useGameLogic = (cardValues) => {
     }
     return shuffled;
   };
-  const initializeGame = () => {
-    //Shuffle cards
 
+  const [cards, setCards] = useState(() => {
     const shuffled = shuffleArray(cardValues);
+    return shuffled.map((value, index) => ({
+      id: index,
+      value,
+      isFlipped: false,
+      isMatched: false,
+    }));
+  });
+  const [FlippedCards, setFlippedCards] = useState([]);
+  const [MatchedCards, setMatchedCards] = useState([]);
+  const [score, setScore] = useState(0);
+  const [moves, setMoves] = useState(0);
+  const [isLocked, setIsLocked] = useState(false);
 
+  const initializeGame = useCallback(() => {
+    const shuffled = shuffleArray(cardValues);
     const finalCards = shuffled.map((value, index) => ({
       id: index,
       value,
@@ -33,11 +39,9 @@ export const useGameLogic = (cardValues) => {
     setScore(0);
     setMatchedCards([]);
     setFlippedCards([]);
-  };
+  }, [cardValues]);
 
-  useEffect(() => {
-    initializeGame();
-  }, []);
+  // No useEffect needed if we initialize in useState, but for restart, we have initializeGame
 
   const handleCardClick = (card) => {
     //no clicking is ok if card if flipped or matched
